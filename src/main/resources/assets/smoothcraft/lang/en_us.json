@@ -47,8 +47,8 @@
 	"smoothcraft.opt.skip_wait_max": "Max wait before entering",
 	"smoothcraft.opt.player_exempt": "Player-radius exemption",
 
-	"smoothcraft.opt.chunk_compile": "Chunk compile throttle",
-	"smoothcraft.opt.chunk_per_frame": "Per frame",
+	"smoothcraft.opt.chunk_compile": "Chunk compile throttle (off = no distant holes)",
+	"smoothcraft.opt.chunk_per_frame": "Per frame (too low causes holes)",
 	"smoothcraft.opt.orb_aggregate": "Merge XP orbs (2×2×2 blocks)",
 	"smoothcraft.opt.sign_text": "Sign text distance cull",
 	"smoothcraft.opt.sign_text_distance": "Distance",

@@ -47,8 +47,8 @@
 	"smoothcraft.opt.skip_wait_max": "提前放行最多等待（0 = 立刻进）",
 	"smoothcraft.opt.player_exempt": "玩家附近豁免（脚下的区块永不节流）",
 
-	"smoothcraft.opt.chunk_compile": "区块编译节流",
-	"smoothcraft.opt.chunk_per_frame": "每帧上限",
+	"smoothcraft.opt.chunk_compile": "区块编译节流（关闭后不再出现远处空洞）",
+	"smoothcraft.opt.chunk_per_frame": "每帧上限（太小会出现空洞）",
 	"smoothcraft.opt.orb_aggregate": "经验球同格聚合（2×2×2 方块）",
 	"smoothcraft.opt.sign_text": "告示牌文字距离剔除",
 	"smoothcraft.opt.sign_text_distance": "距离",

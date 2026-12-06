@@ -38,7 +38,7 @@ public final class SmoothCraftConfig {
 	public int configVersion = 0;
 
 	/** 当前配置结构版本。 */
-	public static final int CURRENT_CONFIG_VERSION = 3;
+	public static final int CURRENT_CONFIG_VERSION = 4;
 
 	public EntityCulling entityCulling = new EntityCulling();
 	public BlockEntityCulling blockEntityCulling = new BlockEntityCulling();
@@ -162,19 +162,24 @@ public final class SmoothCraftConfig {
 	}
 
 	public static class ChunkCompile {
-		/** 是否限制每帧提交的区块编译任务数。 */
-		public boolean enabled = true;
+		/**
+		 * 是否限制每帧提交的区块编译任务数。
+		 *
+		 * 默认**关闭**：它会把大量区块的网格生成推迟到后续帧，跑图/飞行时表现为
+		 * 「远处地形一块块悬浮的碎片 + 大片空洞」。玩家对空洞的感知远比几帧掉帧强烈，
+		 * 所以默认不开。确实需要削平帧时间尖峰时再手动打开，并配合较大的豁免半径。
+		 */
+		public boolean enabled = false;
 		/**
 		 * 每帧最多提交多少个区块编译任务。
-		 * 跑图时区块会集中变脏，一次全塞进队列会让主线程在后续帧集中上传网格，造成掉帧；
-		 * 摊到多帧能削平尖峰。被跳过的区块仍是脏的，下一帧会重试，不会漏建。
+		 * 被跳过的区块仍是脏的，下一帧会重试，不会漏建 —— 但会"晚出现"。
 		 */
-		public int maxPerFrame = 6;
+		public int maxPerFrame = 16;
 		/**
 		 * 玩家周围这么多区块内的段永远不节流（单位：区块，0 = 不豁免）。
-		 * 脚下的地形必须最快重建，否则会出现"站着看空洞/闪白"。
+		 * 数值越大，可见范围内的地形越不容易出现空洞。默认 8 区块（128 格）。
 		 */
-		public int playerExemptRadius = 3;
+		public int playerExemptRadius = 8;
 	}
 
 	public static class SignText {
@@ -304,11 +309,20 @@ public final class SmoothCraftConfig {
 
 	private void fillDefaults() {
 		if (configVersion < CURRENT_CONFIG_VERSION) {
-			// 迁移：v1.0.4 的"提前放行 + 视距爬坡"实测会制造空洞与闪白，
+			// 迁移 1：v1.0.4 的"提前放行 + 视距爬坡"实测会制造空洞与闪白，
 			// 比原版体验更差，这里把老配置里的这两个开关强制关掉。
 			if (worldLoad != null) {
 				worldLoad.skipLoadingWait = false;
 				worldLoad.rampEnabled = false;
+			}
+			// 迁移 2（v1.0.7）：区块编译节流会把区块网格推迟到后续帧，
+			// 跑图时表现为远处大片"悬浮碎片 + 空洞"，强制关闭老配置里的开关。
+			// 若该字段缺失则为 null，稍后会用默认值创建（默认也是关闭）。
+			// 同时把被调得过低的参数纠正到安全值，避免日后手动开启立刻复发。
+			if (chunkCompile != null) {
+				chunkCompile.enabled = false;
+				chunkCompile.maxPerFrame = Math.max(8, chunkCompile.maxPerFrame);
+				chunkCompile.playerExemptRadius = Math.max(8, chunkCompile.playerExemptRadius);
 			}
 			configVersion = CURRENT_CONFIG_VERSION;
 		}

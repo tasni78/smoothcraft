@@ -26,8 +26,10 @@ public final class ChunkCompileBudget {
 	/** 每帧开头重置预算（由 FrameResetMixin 调用）。 */
 	public static void beginFrame() {
 		SmoothCraftConfig cfg = SmoothCraftConfig.get();
+		// 下限 8：历史配置里可能被设成 1 甚至更小，那会让远处地形大面积空洞。
+		// 这里做运行时兜底，不依赖配置文件是否已被迁移修正。
 		allowedThisFrame = cfg.chunkCompile.enabled
-			? Math.max(1, cfg.chunkCompile.maxPerFrame)
+			? Math.max(8, cfg.chunkCompile.maxPerFrame)
 			: Integer.MAX_VALUE;
 	}
 

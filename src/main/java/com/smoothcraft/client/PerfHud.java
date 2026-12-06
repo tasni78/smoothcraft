@@ -121,6 +121,7 @@ public final class PerfHud implements HudElement {
 			"粒子  丢弃 " + Stats.droppedParticlesPerSec + "  距离过滤 " + Stats.filteredParticlesPerSec + " / 秒",
 			"掉落物  同格聚合 " + Stats.aggregatedItems + "  份数压制 " + Stats.suppressedCopies,
 			chunkLine(),
+			threadLine(),
 			adapt
 		};
 	}
@@ -128,6 +129,21 @@ public final class PerfHud implements HudElement {
 	/** 把面板夹在屏幕内，避免拖动后跑到看不见的地方。 */
 	public static int clamp(int value, int min, int max) {
 		return Math.max(min, Math.min(max, value));
+	}
+
+	/**
+	 * 后台线程池：活跃线程 / 总线程、提交积压。
+	 * 判断"加线程有没有用"的依据：
+	 *   队列高 + 活跃满 → 后台确实吃满，加线程可能有用；
+	 *   队列高 + 活跃不满 → 瓶颈在别处（主线程/锁），加线程帮不上。
+	 */
+	private static String threadLine() {
+		ThreadStats.Snapshot s = ThreadStats.snapshot();
+		if (s == null || s.parallelism() <= 0) {
+			return "线程  n/a";
+		}
+		return "线程  活跃 " + s.activeThreads() + " / " + s.parallelism()
+			+ "  排队 " + s.queuedSubmissions();
 	}
 
 	/** 区块编译队列与节流量：跑图卡顿时看这一行。 */

@@ -180,12 +180,14 @@ public class SmoothCraftConfigScreen extends Screen {
 			default -> {
 				toggle(boxX, y, boxW, "chunk_compile", "区块编译节流", cfg.chunkCompile.enabled,
 					v -> cfg.chunkCompile.enabled = v);
-				slider(sliderX, y, sliderW, "chunk_per_frame", "每帧上限", 1, 32, 1,
-					cfg.chunkCompile.maxPerFrame, " 个", v -> cfg.chunkCompile.maxPerFrame = v.intValue());
+				slider(sliderX, y, sliderW, "chunk_per_frame", "每帧上限（太小会出现空洞）", 8, 64, 8,
+					Math.max(8, cfg.chunkCompile.maxPerFrame), " 个",
+					v -> cfg.chunkCompile.maxPerFrame = v.intValue());
 				y += ROW_HEIGHT;
 
-				slider(boxX, y, boxW + sliderW + 2, "player_exempt", "玩家附近豁免（脚下的区块永不节流）", 0, 8, 1,
-					cfg.chunkCompile.playerExemptRadius, " 区块", v -> cfg.chunkCompile.playerExemptRadius = v.intValue());
+				slider(boxX, y, boxW + sliderW + 2, "player_exempt", "玩家附近豁免（脚下的区块永不节流）", 0, 16, 1,
+					cfg.chunkCompile.playerExemptRadius, " 区块",
+					v -> cfg.chunkCompile.playerExemptRadius = v.intValue());
 				y += ROW_HEIGHT;
 
 				toggle(boxX, y, boxW + sliderW + 2, "orb_aggregate", "经验球同格聚合（2×2×2 方块）",
